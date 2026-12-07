@@ -45,8 +45,8 @@ export function App() {
   const resume = () => { if (!saved) return; setRecords(saved.records); setIsSample(false); setKind(saved.kind); setSettings(saved.settings); setRemember(true); setRange('all'); setView('story'); };
   const forget = async () => { await wipe(); setSaved(null); setRecords(null); setRemember(false); setView('landing'); };
 
+  if (view === 'import') return <Import settings={isSample ? DEFAULT_SETTINGS : settings} onDone={done} onSample={playSample} onBack={() => setView('landing')} />;
   if (view === 'landing' || !records || !w) {
-    if (view === 'import') return <Import settings={settings} onDone={done} onSample={playSample} onBack={() => setView('landing')} />;
     return <Landing sample={SAMPLE_W} hasSaved={!!saved} onStart={() => setView('import')} onSample={playSample} onResume={resume} onForget={forget} />;
   }
 

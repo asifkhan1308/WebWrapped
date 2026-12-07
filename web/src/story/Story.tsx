@@ -63,7 +63,7 @@ export function Story({ w, sample, onClose, onRoast, onCards, onNumbers }: Props
 
       <div className="relative min-h-0 flex-1">
         <AnimatePresence mode="wait">
-          <motion.section key={`${s.key}-${run}`} className="absolute inset-0 overflow-y-auto overflow-x-hidden px-5 pb-40 pt-4 sm:pb-24 sm:px-12 lg:px-20"
+          <motion.section key={`${s.key}-${run}`} className="absolute inset-0 overflow-y-auto overflow-x-hidden px-5 pb-6 pt-4 sm:pb-10 sm:px-12 lg:px-20"
             initial={reduce ? { opacity: 0 } : { opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -80 }}
             transition={{ duration: reduce ? 0.15 : 0.35, ease: [0.22, 1, 0.36, 1] }}>
             <div className="mx-auto flex min-h-full max-w-6xl flex-col [container-type:inline-size]">{s.render()}</div>
@@ -75,7 +75,7 @@ export function Story({ w, sample, onClose, onRoast, onCards, onNumbers }: Props
         </>}
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap justify-center gap-2 px-4 pb-4">
+      <div className="relative z-20 flex shrink-0 flex-wrap justify-center gap-2 px-4 pb-4 pt-3">
         <button onClick={() => go(-1)} disabled={i === 0} className={`${btn} bg-black/25 disabled:opacity-30`}>← Back</button>
         {i < last ? (
           <button onClick={() => go(1)} className={`${btn} bg-black/40`}>Next →</button>
