@@ -1,0 +1,18 @@
+@import "@fontsource/archivo/700.css";
+@import "@fontsource/archivo/900.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+@import "tailwindcss";
+
+@theme {
+  --color-cobalt: #2b3bff;
+  --color-coral: #ff4f3a;
+  --color-lime: #d7ff3d;
+  --color-pink: #ff8ad8;
+  --color-sky: #7fd6ff;
+  --color-ink: #0e0e12;
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body { margin: 0; background: var(--color-ink); color: #fff; font-family: var(--font-sans); }
