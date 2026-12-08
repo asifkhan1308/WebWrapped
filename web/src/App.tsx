@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { label } from '@core/categories/catalogue';
-import { AWARD_DEFS } from '@core/analytics/awards';
-import { MODE_NAMES } from '@core/analytics/roast';
 import { DEFAULT_SETTINGS, type Settings } from '@core/analytics/types';
 import { CategoryBars, DailyChart, HBars, HourChart, NewVsReturning, TopSitesBars, WeekdayChart } from '@core/features/Charts';
 import { monthsIn, wrap, type Range } from './engine';
@@ -10,7 +8,7 @@ import { sampleRecords } from './import/sample';
 import { Studio } from './share/Cards';
 import { loadSaved, save, saveSettings, wipe } from './store';
 import { Story } from './story/Story';
-import { KindChip } from './ui/bits';
+import { AwardsSection, InsightsSection } from './ui/FilterSections';
 import { Import, type ImportDone } from './ui/Import';
 import { Landing } from './ui/Landing';
 
@@ -100,19 +98,8 @@ export function App() {
         <section className={box}><h2 className="display-n mb-4 text-xl">Categories</h2><CategoryBars w={w} /></section>
         <section className={box}><h2 className="display-n mb-4 text-xl">Top 10 sites</h2><TopSitesBars w={w} /></section>
         {w.personality.status === 'ready' && <section className={box}><h2 className="display-n mb-4 text-xl">All 15 personalities, by match</h2><HBars ariaLabel="Personality scores" rows={w.personality.scores.map((s) => ({ name: s.archetype.name.replace(/^The /, ''), value: s.score, colour: '#c8ff1f', note: String(Math.round(s.score * 100)) }))} /></section>}
-        <section className={box}>
-          <h2 className="display-n mb-4 text-xl">Everything we noticed</h2>
-          {w.insights.length ? <ul className="space-y-3">{w.insights.map((i) => <li key={i.id}><p className="text-xs font-bold uppercase text-white/50">{MODE_NAMES[i.mode]} <KindChip kind={i.kind} /></p><p>{i.text}</p></li>)}</ul> : <p className="text-white/60">Not enough data for honest observations yet.</p>}
-        </section>
-        <section className={`${box} lg:col-span-2`}>
-          <h2 className="display-n mb-4 text-xl">Awards and their rules</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[...AWARD_DEFS.map((d) => ({ id: d.id, name: d.name, glyph: d.glyph, rule: d.rule })), { id: 'main', name: 'The Main Character Energy Award', glyph: '⭐', rule: 'Your top personality match scores 75 or more out of 100.' }].map((a) => {
-              const got = w.awards.some((x) => x.id === a.id);
-              return <li key={a.id} className={`rounded-2xl p-4 ${got ? 'bg-lime text-ink' : 'bg-white/5 text-white/60'}`}><p className="font-bold"><span aria-hidden>{a.glyph}</span> {a.name}{got ? ' · earned' : ''}</p><p className="mt-1 text-sm">{a.rule}</p></li>;
-            })}
-          </ul>
-        </section>
+        <InsightsSection insights={w.insights} boxClass={box} />
+        <AwardsSection awards={w.awards} boxClass={box} />
         <section className={`${box} lg:col-span-2`}>
           <h2 className="display-n mb-4 text-xl">Settings</h2>
           <div className="grid gap-5 md:grid-cols-3">

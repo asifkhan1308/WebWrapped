@@ -3,7 +3,13 @@
     "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"], "module": "ESNext", "moduleResolution": "bundler",
     "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "noEmit": true, "isolatedModules": true,
     "types": ["vite/client", "vitest/globals", "node"],
-    "paths": { "@core/*": ["../app/src/*"], "react": ["./node_modules/@types/react"], "react/*": ["./node_modules/@types/react/*"] }
+    "paths": {
+      "@core/*": ["../app/src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "dexie": ["./node_modules/dexie"],
+      "tldts": ["./node_modules/tldts"]
+    }
   },
   "include": ["src", "tests", "vite.config.ts"]
 }

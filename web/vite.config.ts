@@ -13,6 +13,17 @@ export default defineConfig({
   plugins: [react(), tailwind(), csp],
   resolve: { alias: { '@core': core }, dedupe: ['react', 'react-dom', 'motion', 'tldts', 'html-to-image'] },
   worker: { format: 'es' },
-  server: { fs: { allow: ['..'] } },
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+    hmr: process.env.DISABLE_HMR !== 'true',
+    fs: { allow: ['..'] },
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+  },
   test: { environment: 'node', globals: true },
 });

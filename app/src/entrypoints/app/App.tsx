@@ -1,15 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { CATEGORIES, label } from '../../categories/catalogue';
-import { AWARD_DEFS } from '../../analytics/awards';
-import { MODE_NAMES } from '../../analytics/roast';
 import type { PeriodChoice } from '../../analytics/compute';
 import type { RoastLevel, Settings, Wrapped } from '../../analytics/types';
 import { excludeDomain, unexcludeDomain } from '../../collector/policy';
 import { db, setMeta } from '../../db/db';
 import { CategoryBars, DailyChart, HBars, HourChart, NewVsReturning, TopSitesBars, WeekdayChart } from '../../features/Charts';
 import { CategoryEditor } from '../../features/CategoryEditor';
-import { KindChip } from '../../features/bits';
+import { FilteredAwardsGrid, FilteredInsightsList } from '../../features/FilterPanels';
 import { Player } from '../../features/Player';
 import { ShareStudio } from '../../features/ShareCard';
 import { fmtDate, fmtNum } from '../../ui/format';
@@ -185,20 +183,7 @@ export function App() {
           <H>Awards</H>
           <p className="mt-2 max-w-xl text-white/60">Every award has a fixed rule and a minimum amount of data. Nothing is handed out for free.</p>
           <PeriodPicker choice={choice} setChoice={setChoice} />
-          {needData(w && (
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-              {[...AWARD_DEFS.map((d) => ({ id: d.id, name: d.name, glyph: d.glyph, colour: d.colour, rule: d.rule, minData: d.minData })), { id: 'main', name: 'Main Character Energy', glyph: '⭐', colour: '#D7FF3D', rule: 'Your top personality match scores 75 or more out of 100.', minData: '7 active days, 300 visits' }].map((a) => {
-                const earned = w.awards.find((x) => x.id === a.id);
-                return (
-                  <li key={a.id} className={`rounded-2xl border p-4 ${earned ? 'border-lime/60 bg-white/10' : 'border-white/10 bg-white/5 opacity-70'}`}>
-                    <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-xl text-2xl" style={{ background: earned ? a.colour : '#2a2a33', filter: earned ? 'none' : 'grayscale(1)' }}>{a.glyph}</span><b className="font-display text-lg">{a.name}</b></div>
-                    <p className="mt-2 text-sm">{earned ? earned.description : 'Not earned yet.'}</p>
-                    <p className="mt-2 text-xs text-white/50"><b>Rule:</b> {a.rule} <b>Needs:</b> {a.minData}.</p>
-                  </li>
-                );
-              })}
-            </ul>
-          ))}
+          {needData(w && <FilteredAwardsGrid awards={w.awards} />)}
         </>
       )}
 
@@ -211,9 +196,7 @@ export function App() {
             <div className="mt-8 grid gap-8 lg:grid-cols-2">
               <div>
                 <h2 className="font-display text-2xl font-black">What we noticed</h2>
-                {w.insights.length ? (
-                  <ul className="mt-4 space-y-4">{w.insights.map((i) => <li key={i.id} className="rounded-2xl bg-white/5 p-4"><div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-bold uppercase text-white/50">{MODE_NAMES[i.mode]} <KindChip kind={i.kind} /></div><p className="text-lg">{i.text}</p></li>)}</ul>
-                ) : <p className="mt-3 text-white/60">Not enough data for honest insights yet. We would rather say nothing than make something up.</p>}
+                <FilteredInsightsList insights={w.insights} />
               </div>
               <div>
                 <h2 className="font-display text-2xl font-black">Interests</h2>

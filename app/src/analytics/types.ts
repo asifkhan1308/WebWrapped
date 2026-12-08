@@ -69,6 +69,14 @@ export interface Interests {
 }
 export interface AgeInsight { generation: string; era: string; line: string }
 
+export interface SiteStat {
+  domain: string;
+  visits: number;
+  category: Category;
+  days: number;
+  isNew: boolean;
+}
+
 export interface Wrapped {
   periodLabel: string;
   start: number;
@@ -81,6 +89,7 @@ export interface Wrapped {
   activeDays: number;
   categories: { category: Category; visits: number; share: number }[];
   otherShare: number;
+  sites: SiteStat[];
   topSites: { domain: string; visits: number; category: Category }[];
   top10: { domain: string; visits: number; category: Category }[];
   hours: number[][];

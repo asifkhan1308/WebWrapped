@@ -12,14 +12,22 @@ export default defineBackground(() => {
   // All listeners are registered synchronously at the top level: the MV3 service
   // worker can be stopped at any time and must wake up with them in place.
 
-  chrome.history?.onVisited.addListener(async (item) => {
-    if (!item.url) return;
-    if (!(await hasHistory())) return;
-    await recordLiveVisit(chrome.history, item.url);
-  });
-
-  chrome.history?.onVisitRemoved.addListener(async (removed) => {
-    await applyVisitRemoved(removed);
+  let historyWired = false;
+  const attachHistoryListeners = () => {
+    if (historyWired || !chrome.history) return;
+    historyWired = true;
+    chrome.history.onVisited.addListener(async (item) => {
+      if (!item.url) return;
+      if (!(await hasHistory()) || !(await getMeta('consent', false))) return;
+      await recordLiveVisit(chrome.history, item.url);
+    });
+    chrome.history.onVisitRemoved.addListener(async (removed) => {
+      await applyVisitRemoved(removed);
+    });
+  };
+  attachHistoryListeners();
+  chrome.permissions.onAdded.addListener((added) => {
+    if (added.permissions?.includes('history')) attachHistoryListeners();
   });
 
   const ensureAlarm = () => chrome.alarms.create('tick', { periodInMinutes: TICK_MS / 60_000 });
@@ -27,15 +35,15 @@ export default defineBackground(() => {
 
   chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name !== 'tick') return;
-    if (!(await getMeta('tracking', false)) || !(await hasTabs())) return;
+    if (!(await getMeta('consent', false)) || !(await getMeta('tracking', false)) || !(await hasTabs())) return;
     const [idle, win, tabs] = await Promise.all([
       chrome.idle.queryState(60),
-      chrome.windows.getLastFocused(),
+      chrome.windows.getLastFocused().catch(() => null),
       chrome.tabs.query({ active: true, lastFocusedWindow: true }),
     ]);
     const tab = tabs[0];
     if (!tab || tab.incognito) return;
-    await recordTick({ now: Date.now(), idle, windowFocused: !!win.focused, url: tab.url, audible: tab.audible });
+    await recordTick({ now: Date.now(), idle, windowFocused: !!win?.focused, url: tab.url, audible: tab.audible });
   });
 
   chrome.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -65,6 +73,7 @@ export default defineBackground(() => {
           break;
         case 'data:wipe':
           await wipeAll();
+          await chrome.permissions.remove?.({ permissions: ['history', 'tabs'] }).catch(() => {});
           sendResponse({ ok: true });
           break;
       }

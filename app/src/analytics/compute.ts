@@ -135,13 +135,16 @@ export function computeWrapped(
 
   // discovery + returning
   let newSites = 0, techNew = 0;
+  const newSiteSet = new Set<string>();
   for (const [domain, ts] of firstSeen) {
     if (hidden(domain)) continue;
     if (ts >= period.start && ts <= period.end && ts >= dataStart + BASELINE_DAYS * DAY) {
       newSites++;
+      newSiteSet.add(domain);
       if (cat(domain) === 'Tech & AI') techNew++;
     }
   }
+  const sites = ranked.map((r) => ({ ...r, isNew: newSiteSet.has(r.domain) }));
   const weeks = Math.max(1, daysCovered / 7);
   const discoveryRate = newSites / weeks;
   let returning = 0;
@@ -290,7 +293,7 @@ export function computeWrapped(
   const base: Omit<Wrapped, 'insights' | 'interests' | 'age'> = {
     periodLabel: period.label, start, end: period.end, daysCovered, visits: total,
     activeMinutes: segs.length ? Math.round(activeMs / 60_000) : null, mediaShare,
-    uniqueSites: siteCount.size, activeDays, categories, otherShare, topSites, top10, hours, hourTotals, weekdayTotals, daily, returningRatio,
+    uniqueSites: siteCount.size, activeDays, categories, otherShare, sites, topSites, top10, hours, hourTotals, weekdayTotals, daily, returningRatio,
     peakHour: enoughHours ? hourTotals.indexOf(Math.max(...hourTotals)) : null,
     peakWeekday: enoughHours ? weekdayTotals.indexOf(Math.max(...weekdayTotals)) : null,
     newSites, discoveryRate, effectiveSites, categoryDiversity, consistency,

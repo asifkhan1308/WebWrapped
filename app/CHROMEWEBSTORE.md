@@ -1,6 +1,6 @@
 # WebWrapped — Chrome Web Store listing (single source of truth)
 
-**Version:** 1.0.0 candidate · **Last updated:** 2026-12-05
+**Version:** 2.0.1 · **Last updated:** 2026-12-08
 
 ## Listing
 - **Name:** WebWrapped
@@ -24,10 +24,9 @@ Private by design: no account, no server, nothing leaves your computer. Only sit
 |---|---|---|
 | `history` | optional | Reads the user's browsing history, after they click “Allow”, to build the recap. This is the extension's single purpose. Only the site name, time and navigation type are kept. |
 | `tabs` | optional | Only if the user enables time estimates: reads the active tab's address once a minute to note which site was open. Reduced to a site name immediately; never stored in full. |
-| `storage` | required | Saves the user's settings and consent state. |
 | `alarms` | required | Wakes the background worker once a minute for the optional time estimate. |
 | `idle` | required | Detects when the user is away so idle minutes are not counted. |
-No host permissions. No content scripts. No remote code.
+No `storage` permission (all data is stored locally in IndexedDB). No host permissions. No content scripts. No remote code.
 
 ## Privacy practices tab
 - **Data types collected:** Web history (declare this). Nothing else.
@@ -47,3 +46,4 @@ No host permissions. No content scripts. No remote code.
 - 0.1.0 — Collector, consent flow, history import.
 
 - **2.0.0** — Roast engine (gentle / sarcastic / savage, every line tied to real numbers), 15 personality archetypes with hybrids, 15 awards with fixed rules, interests and ambitions, 12-slide Wrapped, 7-page dashboard, Share Studio (7 card types, 9:16 / 1:1 / 4:5), pause tracking, excluded sites, month and custom periods. New optional local data: nickname, age range, excluded sites (privacy policy updated). No new permissions.
+- **2.0.1** — Removed unused `storage` permission from the manifest (all local data uses IndexedDB); audited all remaining permissions (`alarms`, `idle`, optional `history`, optional `tabs`).

@@ -1,0 +1,17 @@
+{
+  "name": "webwrapped",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=webwrapped-web",
+    "build": "npm run build --workspace=webwrapped-web",
+    "preview": "npm run preview --workspace=webwrapped-web",
+    "lint": "npm run typecheck --workspace=webwrapped-web",
+    "typecheck": "npm run typecheck --workspace=webwrapped-web",
+    "test": "npm run test --workspace=webwrapped-web"
+  }
+}
