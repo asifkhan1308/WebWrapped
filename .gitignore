@@ -4,3 +4,4 @@ dist/
 .wxt/
 *.zip
 .vercel
+!web/public/downloads/*.zip

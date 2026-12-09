@@ -35,6 +35,9 @@ const TABS = [
   ], note: 'Firefox has no built-in export yet. A history-export add-on that writes CSV works.' },
 ];
 
+/** The extension build hosted on this site (public/downloads). Update both when shipping a new version. */
+const EXT_ZIP = { href: './downloads/webwrapped-chrome-2.0.1.zip', version: '2.0.1', size: '1.1 MB' };
+
 const REVEALS = ['curiouschaos', 'midnight', 'futurechaser', 'hoarder', 'rabbithole', 'tabcollector'].map((id) => DEFS.find((d) => d.id === id)!).filter(Boolean);
 const REVEAL_BG = [C.pink, C.blue, C.lime, C.tang, C.yellow, C.purple];
 const REVEAL_FG = [C.ink, '#fff', C.ink, C.ink, C.ink, '#fff'];
@@ -138,6 +141,19 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
             {t.steps.map((s, i) => <li key={s} className="flex gap-4"><span className="display-n grid h-10 w-10 shrink-0 place-items-center rounded-full bg-purple text-lg">{i + 1}</span><p className="pt-1.5 text-lg">{s}</p></li>)}
           </ol>
           <div className="flex flex-col justify-between gap-6 rounded-3xl bg-ink p-6">
+            {t.k === 'ext' && (
+              <div id="extension" className="rounded-2xl bg-white/5 p-5">
+                <p className="font-bold">Don&apos;t have the extension yet?</p>
+                <a href={EXT_ZIP.href} download className="mt-3 inline-flex items-center gap-2 rounded-full bg-purple px-5 py-3 font-bold text-white">↓ Download WebWrapped {EXT_ZIP.version}</a>
+                <p className="mt-2 text-xs text-white/50">For Chrome · .zip · {EXT_ZIP.size}</p>
+                <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-white/75">
+                  <li>Unzip the file into a folder.</li>
+                  <li>Open <span className="font-mono text-white">chrome://extensions</span> and switch on Developer mode.</li>
+                  <li>Click “Load unpacked” and pick that folder.</li>
+                </ol>
+                <p className="mt-3 text-xs text-white/50">It will be on the Chrome Web Store soon, for a one-click install.</p>
+              </div>
+            )}
             <p className="text-white/75">{t.note}</p>
             <button onClick={onStart} className={`${cta} bg-lime text-ink`}>I HAVE MY FILE</button>
           </div>
