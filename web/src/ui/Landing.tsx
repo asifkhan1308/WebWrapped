@@ -197,7 +197,7 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
           <div className="mt-8 flex flex-wrap gap-3"><button onClick={onStart} className={`${cta} bg-ink text-lime`}>UNWRAP MY INTERNET</button><button onClick={onSample} className={`${cta} bg-white/50`}>SEE A SAMPLE</button></div>
           <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-ink/20 pt-6 text-sm">
             <p>WebWrapped · Your internet has a plot.</p>
-            <p>Not affiliated with Spotify or Google. <a href="#privacy" className="underline">How your data is handled</a> · <a href="#support" className="underline">Support the project</a></p>
+            <p>Not affiliated with Spotify or Google. <a href="#privacy" className="underline">How your data is handled</a> · <a href="#support" className="underline">Support the project</a> · <a href="./privacy.html" className="underline">Extension privacy policy</a></p>
           </div>
         </div>
       </footer>
