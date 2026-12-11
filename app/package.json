@@ -2,7 +2,7 @@
   "name": "webwrapped",
   "description": "A private, on-device recap of how you use the web.",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",

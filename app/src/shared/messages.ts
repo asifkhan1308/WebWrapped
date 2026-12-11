@@ -3,7 +3,11 @@ export type Message =
   | { type: 'status:get' }
   | { type: 'data:wipe' }
   | { type: 'tracking:set'; enabled: boolean }
-  | { type: 'niches:set'; enabled: boolean };
+  | { type: 'niches:set'; enabled: boolean }
+  | { type: 'habits:sync' }
+  | { type: 'habits:pass'; site: string }
+  | { type: 'focus:start'; minutes: number; sites: string[] }
+  | { type: 'focus:stop' };
 
 export type ImportProgress = {
   state: 'idle' | 'running' | 'done' | 'error';

@@ -36,7 +36,7 @@ const TABS = [
 ];
 
 /** The extension build hosted on this site (public/downloads). Update both when shipping a new version. */
-const EXT_ZIP = { href: './downloads/webwrapped-chrome-2.1.0.zip', version: '2.1.0', size: '1.3 MB' };
+const EXT_ZIP = { href: './downloads/webwrapped-chrome-2.2.0.zip', version: '2.2.0', size: '1.3 MB' };
 
 const REVEALS = ['curiouschaos', 'midnight', 'futurechaser', 'hoarder', 'rabbithole', 'tabcollector'].map((id) => DEFS.find((d) => d.id === id)!).filter(Boolean);
 const REVEAL_BG = [C.pink, C.blue, C.lime, C.tang, C.yellow, C.purple];
@@ -121,6 +121,33 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
           ))}
         </div>
         <button onClick={onSample} className={`${cta} mt-10 bg-lime text-ink`}>▶ TRY IT WITH SAMPLE DATA (SOUND ON)</button>
+      </section>
+
+      <section id="habits" className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-8 sm:py-24 lg:grid-cols-2">
+        <div>
+          <h2 className="display text-[clamp(36px,6vw,80px)]">THEN IT HELPS YOU <span className="blk bg-lime text-ink">BREAK THE HABIT.</span></h2>
+          <p className="mt-4 max-w-xl text-white/70">In the Chrome extension: Habits looks at your own last 30 days and suggests a daily cap for the sites that eat your day. Counted in page visits, not guessed minutes.</p>
+          <ul className="mt-8 space-y-4">
+            {[
+              ['📉', 'Caps from your real usage', '“About 40 visits on a usual day. Cap it at 28?” One tap.'],
+              ['🔥', 'Streaks', 'Days under every cap, right on the toolbar icon.'],
+              ['🛑', 'Focus mode, if you want it', 'Block on cap, 25/50/90-minute sessions or a block list. Off until you turn it on.'],
+              ['🫠', 'You can always cave', 'Hold for 3 seconds to get 5 minutes in. It counts your caves.'],
+            ].map(([e, h, b]) => (
+              <li key={h} className="flex gap-4"><span className="text-3xl">{e}</span><div><b className="text-lg">{h}</b><p className="text-white/70">{b}</p></div></li>
+            ))}
+          </ul>
+          <a href="#extension" className={`${cta} mt-8 bg-white text-ink`}>GET THE EXTENSION</a>
+        </div>
+        <div aria-hidden className="relative mx-auto w-full max-w-md overflow-hidden rounded-[32px] p-8 text-center" style={{ background: 'radial-gradient(500px 300px at 20% 10%,#3a1060,transparent),radial-gradient(400px 260px at 90% 90%,#0b3a4a,transparent),#0e0e12', transform: 'rotate(1.5deg)' }}>
+          <span className="inline-block rounded-full bg-[#2b3bff] px-3 py-1 text-xs font-bold">WebWrapped · daily cap</span>
+          <p className="display mt-5 text-[clamp(44px,5vw,72px)] leading-none" style={{ background: 'linear-gradient(110deg,#c8ff1f,#ff3d9a,#7a2bff,#1fd5ff)', WebkitBackgroundClip: 'text', color: 'transparent' }}>CAUGHT<br />YOU.</p>
+          <p className="mt-5 text-white/85">29 visits to The Autoplay Abyss today. Your cap was 28. Past you set it. Present you is negotiating.</p>
+          <p className="mt-3 text-sm text-white/50">You caved 2 times this week.</p>
+          <div className="mx-auto mt-6 max-w-xs rounded-full bg-lime py-3 font-display font-black text-ink">CLOSE THIS TAB</div>
+          <div className="mx-auto mt-3 max-w-xs rounded-full bg-white/10 py-3 text-sm font-bold text-white/80">Hold to let me in for 5 minutes</div>
+          <p className="mt-4 text-[11px] text-white/40">Example screen</p>
+        </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24">

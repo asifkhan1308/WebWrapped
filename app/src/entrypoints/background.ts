@@ -4,6 +4,7 @@ import { readStatus } from '../collector/status';
 import { db, getMeta, setMeta } from '../db/db';
 import { recordTick, TICK_MS } from '../collector/tracker';
 import type { Message } from '../shared/messages';
+import { givePass, onTabUrl, startFocus, stopFocus, sweepTabs, syncHabits, wasStopped } from '../habits/enforce';
 
 const hasHistory = () => chrome.permissions.contains({ permissions: ['history'] });
 const hasTabs = () => chrome.permissions.contains({ permissions: ['tabs'] });
@@ -19,7 +20,10 @@ export default defineBackground(() => {
     chrome.history.onVisited.addListener(async (item) => {
       if (!item.url) return;
       if (!(await hasHistory()) || !(await getMeta('consent', false))) return;
+      // a page that focus mode stopped never really happened, so it is not counted
+      if (await wasStopped(item.url)) return;
       await recordLiveVisit(chrome.history, item.url, item.title);
+      await syncHabits(); // badge + caps; the next page on a capped site is stopped in tabs.onUpdated
     });
     chrome.history.onVisitRemoved.addListener(async (removed) => {
       await applyVisitRemoved(removed);
@@ -28,13 +32,21 @@ export default defineBackground(() => {
   attachHistoryListeners();
   chrome.permissions.onAdded.addListener((added) => {
     if (added.permissions?.includes('history')) attachHistoryListeners();
+    void syncHabits();
+  });
+  chrome.permissions.onRemoved.addListener(() => { void syncHabits(); });
+
+  // focus mode: a tab that lands on a blocked site goes to the block page (needs the optional tabs permission)
+  chrome.tabs.onUpdated.addListener((tabId, info) => {
+    if (info.url) void onTabUrl(tabId, info.url);
   });
 
   const ensureAlarm = () => chrome.alarms.create('tick', { periodInMinutes: TICK_MS / 60_000 });
-  chrome.runtime.onStartup.addListener(ensureAlarm);
+  chrome.runtime.onStartup.addListener(() => { ensureAlarm(); void syncHabits(); });
 
   chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name !== 'tick') return;
+    await syncHabits(); // ends focus sessions and passes on time, rolls caps over at midnight
     if (!(await getMeta('consent', false)) || !(await getMeta('tracking', false)) || !(await hasTabs())) return;
     const [idle, win, tabs] = await Promise.all([
       chrome.idle.queryState(60),
@@ -79,6 +91,22 @@ export default defineBackground(() => {
           if (await hasHistory()) await importHistory(chrome.history, { days: 90 });
           break;
         }
+        case 'habits:sync':
+          await sweepTabs(await syncHabits());
+          sendResponse({ ok: true });
+          break;
+        case 'habits:pass':
+          await givePass(msg.site);
+          sendResponse({ ok: true });
+          break;
+        case 'focus:start':
+          await startFocus(msg.minutes, msg.sites);
+          sendResponse({ ok: true });
+          break;
+        case 'focus:stop':
+          await stopFocus();
+          sendResponse({ ok: true });
+          break;
         case 'tracking:set':
           await setMeta('tracking', msg.enabled);
           sendResponse({ ok: true });

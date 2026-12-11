@@ -10,6 +10,7 @@
 <h2>What WebWrapped reads</h2>
 <ul>
 <li><b>Browsing history</b> (Chrome's history API), only after you press “Allow history access” and Chrome asks you to approve it. This is used for one purpose: to build your recap.</li>
+<li><b>If you turn on blocking in Habits (optional):</b> when a tab opens a new page, its address is checked on your computer against your own block list and caps. If the site is blocked, the tab shows a WebWrapped page instead. The address is not stored; the "let me in" button carries it only inside that tab so it can send you back.</li>
 <li><b>If you enable time estimates (optional):</b> once a minute, while you are active in the focused Chrome window, the site of the open tab, and whether it was playing audio.</li>
 </ul>
 
@@ -19,6 +20,7 @@
 <li>A <b>salted one-way hash</b> of each page address. It cannot be reversed. It exists only so that when you delete an item from Chrome history, WebWrapped can delete the matching record.</li>
 <li>A <b>niche tag</b> on some visits (for example <code>blender</code> or <code>cricket</code>), if "Find my niches" is on (it is by default, and you can turn it off in Settings). To make it, WebWrapped reads the page's title on your computer, picks one niche from a fixed list, and throws the title away immediately. Titles about health, religion, politics, sexuality, dieting, self-harm or crime get no tag at all. Turning the setting off deletes every niche tag.</li>
 <li>Your settings, category corrections and any Wrapped you choose to save.</li>
+<li>If you use <b>Habits</b>: the daily caps and block list you set (site names and numbers), any running focus session, and a log of when a blocked site was stopped or you let yourself in (site name and time), kept for 60 days. Pages a block stopped are not counted as visits.</li>
 <li>If you choose to enter them: a <b>nickname</b> and an <b>age range</b> (used only to personalise your own slides, never sent anywhere), and a list of <b>excluded sites</b>. Excluded sites are never stored, and adding one deletes what was already stored for it.</li>
 </ul>
 <p>WebWrapped <b>never stores</b> full page addresses, page titles (they are read only to pick a niche, as above), search terms, page content, passwords, form data or anything from Incognito windows (the extension is not allowed in Incognito). Internal browser pages, localhost and IP addresses are ignored.</p>
@@ -32,6 +34,7 @@
 <li>Deleting history in Chrome also removes the matching WebWrapped records.</li>
 <li>Mark any site “Private” to hide it from all slides and cards, or exclude it so it is never stored.</li>
 <li><b>Pause tracking</b> at any time; nothing new is recorded while paused.</li>
+<li>Blocking is off until you turn it on, and you can always let yourself into a blocked site for 5 minutes or switch blocking off in Habits.</li>
 <li>Health-related sites are treated as private automatically and never appear in any slide, score, insight or card.</li>
 <li>Uninstalling the extension removes its data from your browser.</li>
 <li>You can withdraw the history permission at any time in <code>chrome://extensions</code>.</li>

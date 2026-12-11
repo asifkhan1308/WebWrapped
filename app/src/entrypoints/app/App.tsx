@@ -11,14 +11,15 @@ import { FilteredAwardsGrid, FilteredInsightsList } from '../../features/FilterP
 import { Experience } from '../../xp/Experience';
 import { ImportMeter } from '../../xp/ImportMeter';
 import { ShareStudio } from '../../features/ShareCard';
+import { HabitsPage } from '../../features/Habits';
 import { fmtDate, fmtNum } from '../../ui/format';
 import { requestPermissions, requestTabs, send, useStatus } from '../../ui/useStatus';
 import { useSettings, useWrapped } from '../../ui/useWrapped';
 
-type Page = 'home' | 'stats' | 'personality' | 'awards' | 'insights' | 'share' | 'settings';
+type Page = 'home' | 'stats' | 'personality' | 'awards' | 'insights' | 'habits' | 'share' | 'settings';
 const PAGES: { k: Page; label: string }[] = [
   { k: 'home', label: 'Home' }, { k: 'stats', label: 'Stats' }, { k: 'personality', label: 'Personality' },
-  { k: 'awards', label: 'Awards' }, { k: 'insights', label: 'Insights' }, { k: 'share', label: 'Share Studio' }, { k: 'settings', label: 'Settings' },
+  { k: 'awards', label: 'Awards' }, { k: 'insights', label: 'Insights' }, { k: 'habits', label: 'Habits' }, { k: 'share', label: 'Share Studio' }, { k: 'settings', label: 'Settings' },
 ];
 const pageFromHash = (): Page => (PAGES.find((p) => p.k === location.hash.slice(1))?.k ?? 'home');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -105,7 +106,7 @@ export function App() {
   return (
     <Shell nav={<nav aria-label="Pages" className="mb-10 flex flex-wrap gap-2">{PAGES.map((p) => <button key={p.k} onClick={() => go(p.k)} aria-current={page === p.k} className={chip(page === p.k)}>{p.label}</button>)}</nav>}>
       {(playing && w) && <Experience w={w} settings={settings} update={xpUpdate} onClose={() => setPlaying(false)} nichesAvailable
-        extras={[{ label: '💾 Save', onClick: async () => { await db.snapshots.add({ createdAt: Date.now(), label: w.periodLabel, data: w }); } }]} />}
+        extras={[{ label: '💾 Save', onClick: async () => { await db.snapshots.add({ createdAt: Date.now(), label: w.periodLabel, data: w }); } }, { label: '🎯 Set limits', onClick: () => { setPlaying(false); go('habits'); } }]} />}
       {playSnap && <Experience w={playSnap} settings={settings} update={(p) => update({ ...p, roast: p.roast ?? settings.roast })} onClose={() => setPlaySnap(null)} nichesAvailable={false} />}
 
       {page === 'home' && (
@@ -223,6 +224,7 @@ export function App() {
         </>
       )}
 
+      {page === 'habits' && <HabitsPage />}
       {page === 'share' && (
         <>
           <H>Share Studio</H>
