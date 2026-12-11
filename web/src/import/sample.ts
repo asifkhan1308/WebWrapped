@@ -35,5 +35,20 @@ export function sampleRecords(end = new Date('2026-12-04T23:00:00').getTime()): 
     }
     if (rnd() < 0.5) add(`indie-site-${d}.com`, day + 13 * 3_600_000);
   }
+  // niche tags, from a fixed hash so the sample's numbers stay exactly the same
+  const NICHE_MIX: Record<string, [string, number][]> = {
+    'youtube.com': [['blender', 34], ['motion', 22], ['aitools', 14], ['cricket', 10], ['lofi', 10], ['comedy', 10]],
+    'twitch.tv': [['shooters', 60], ['gaming', 40]],
+    'instagram.com': [['motion', 50], ['comedy', 35], ['travel', 15]],
+    'reddit.com': [['blender', 45], ['aitools', 35], ['comedy', 20]],
+    'netflix.com': [['shows', 60], ['anime', 40]],
+  };
+  out.forEach((r, i) => {
+    const mix = NICHE_MIX[r.site];
+    if (!mix) return;
+    let roll = Math.imul(i + 7, 2654435761) >>> 0;
+    roll %= 100;
+    for (const [id, w] of mix) { if (roll < w) { r.niche = id; break; } roll -= w; }
+  });
   return out.sort((a, b) => a.ts - b.ts);
 }

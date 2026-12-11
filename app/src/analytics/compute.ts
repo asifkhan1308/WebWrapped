@@ -4,6 +4,7 @@ import { awardsFor } from './awards';
 import { ageInsight, interestsFor } from './interests';
 import { personalityFor } from './personality';
 import { generateInsights } from './roast';
+import { summariseNiches } from './niches';
 import { DEFAULT_SETTINGS, type Features, type Settings, type Wrapped } from './types';
 
 const DAY = 86_400_000;
@@ -301,6 +302,7 @@ export function computeWrapped(
     curiosityLabel: curiosity === null ? null : curiosityLabel(curiosity),
     personality, awards, nickname: settings.nickname.trim().slice(0, 24), roast: settings.roast,
     evolution, biggestRiser, unexpected, features,
+    niches: settings.deepNiches === false ? null : summariseNiches(visits),
   };
   const interests = interestsFor(base as never, h1, h2);
   const insights = total >= 30 ? generateInsights(base, settings.roast) : [];

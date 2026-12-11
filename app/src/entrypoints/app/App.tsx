@@ -8,7 +8,8 @@ import { db, setMeta } from '../../db/db';
 import { CategoryBars, DailyChart, HBars, HourChart, NewVsReturning, TopSitesBars, WeekdayChart } from '../../features/Charts';
 import { CategoryEditor } from '../../features/CategoryEditor';
 import { FilteredAwardsGrid, FilteredInsightsList } from '../../features/FilterPanels';
-import { Player } from '../../features/Player';
+import { Experience } from '../../xp/Experience';
+import { ImportMeter } from '../../xp/ImportMeter';
 import { ShareStudio } from '../../features/ShareCard';
 import { fmtDate, fmtNum } from '../../ui/format';
 import { requestPermissions, requestTabs, send, useStatus } from '../../ui/useStatus';
@@ -37,6 +38,19 @@ export function App() {
   const [playSnap, setPlaySnap] = useState<Wrapped | null>(null);
 
   useEffect(() => { const f = () => setPage(pageFromHash()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  // open the show straight away when asked to (popup "Play", or right after the first import)
+  useEffect(() => {
+    if (!w || w.visits === 0 || status?.progress.state === 'running') return;
+    const want = location.hash === '#play' || sessionStorage.getItem('ww-autoplay') === '1';
+    if (!want) return;
+    sessionStorage.removeItem('ww-autoplay');
+    if (location.hash === '#play') history.replaceState(null, '', '#home');
+    setPlaying(true);
+  }, [w, status?.progress.state]);
+  const xpUpdate = (patch: Partial<Settings>) => {
+    if (patch.deepNiches !== undefined && patch.deepNiches !== (settings.deepNiches !== false)) send({ type: 'niches:set', enabled: patch.deepNiches }).then(refresh);
+    update(patch);
+  };
   const go = (p: Page) => { location.hash = p; setPage(p); };
 
   if (!status || !loaded) return <Shell>Loading…</Shell>;
@@ -47,6 +61,7 @@ export function App() {
     if (!granted) return setDenied(true);
     setDenied(false);
     await send({ type: 'tracking:set', enabled: track });
+    sessionStorage.setItem('ww-autoplay', '1');
     await send({ type: 'import:start', days });
     refresh();
   }
@@ -64,6 +79,7 @@ export function App() {
         <ul className="mt-6 max-w-xl space-y-2 text-white/80">
           <li>• It keeps only the <b>site name</b> (like figma.com), the time, and how you got there.</li>
           <li>• It never stores full addresses, search terms, page titles or page content.</li>
+          <li>• To spot your niches (like "Blender tutorials" or "cricket"), it reads page titles on this computer, keeps only the niche, and throws the title away. Anything about health, religion, politics or sexuality is skipped. You can switch this off in Settings.</li>
           <li>• Everything stays on this computer. Nothing is uploaded, sold or shared.</li>
           <li>• Chrome only keeps about 90 days of history, so that is the most we can look back.</li>
           <li>• You can pause, exclude any site, or delete everything at any time. Incognito is never read.</li>
@@ -82,30 +98,26 @@ export function App() {
     );
   }
 
-  const roastChange = (r: RoastLevel) => update({ roast: r });
   const importing = status.progress.state === 'running';
   const empty = status.visits === 0;
   const needData = (children: React.ReactNode) => w ? children : <p className="text-white/60">{empty ? 'No visits stored yet — try re-importing on the Home page.' : 'Working it out…'}</p>;
 
   return (
     <Shell nav={<nav aria-label="Pages" className="mb-10 flex flex-wrap gap-2">{PAGES.map((p) => <button key={p.k} onClick={() => go(p.k)} aria-current={page === p.k} className={chip(page === p.k)}>{p.label}</button>)}</nav>}>
-      {(playing && w) && <Player w={w} onClose={() => setPlaying(false)} onRoast={roastChange} onSave={async () => { await db.snapshots.add({ createdAt: Date.now(), label: w.periodLabel, data: w }); }} />}
-      {playSnap && <Player w={playSnap} onClose={() => setPlaySnap(null)} />}
+      {(playing && w) && <Experience w={w} settings={settings} update={xpUpdate} onClose={() => setPlaying(false)} nichesAvailable
+        extras={[{ label: '💾 Save', onClick: async () => { await db.snapshots.add({ createdAt: Date.now(), label: w.periodLabel, data: w }); } }]} />}
+      {playSnap && <Experience w={playSnap} settings={settings} update={(p) => update({ ...p, roast: p.roast ?? settings.roast })} onClose={() => setPlaySnap(null)} nichesAvailable={false} />}
 
       {page === 'home' && (
         <>
           <h1 className="font-display text-6xl font-black leading-none tracking-tight">{settings.nickname ? `${settings.nickname}, ready` : 'Ready'} when <span className="text-lime">you are.</span></h1>
           <p className="mt-4 max-w-xl text-white/70">Pick a period, then press play. Chrome keeps about 90 days of history, so longer periods grow over time.</p>
           <PeriodPicker choice={choice} setChoice={setChoice} />
-          <button onClick={() => setPlaying(true)} disabled={importing || !w || w.visits === 0} className="mt-6 rounded-full bg-coral px-10 py-4 text-xl font-black disabled:opacity-40">▶ Play my Wrapped</button>
+          <button onClick={() => setPlaying(true)} disabled={importing || !w || w.visits === 0} className="mt-6 rounded-full bg-lime px-10 py-5 font-display text-2xl font-black text-ink shadow-[0_0_40px_rgba(200,255,31,.35)] transition hover:scale-105 disabled:opacity-40">▶ PLAY MY WRAPPED</button>
+          <p className="mt-2 text-sm text-white/60">With sound, mini-games and a roast level you pick. Every number is real.</p>
           {w && w.visits === 0 && <p className="mt-3 text-pink">No visits in {w.periodLabel}. Try a different period.</p>}
           {empty && !importing && <p className="mt-3 text-pink">No visits stored yet — try re-importing below.</p>}
-          {importing && (
-            <div className="mt-6 max-w-xl">
-              <div className="h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-lime transition-all" style={{ width: `${status.progress.total ? (status.progress.processed / status.progress.total) * 100 : 5}%` }} /></div>
-              <p className="mt-2 text-sm text-white/70">Reading history… {fmtNum(status.progress.processed)} / {fmtNum(status.progress.total)} pages</p>
-            </div>
-          )}
+          {importing && <ImportMeter processed={status.progress.processed} total={status.progress.total} />}
           {status.progress.state === 'error' && <p className="mt-4 text-coral">Import failed: {status.progress.error}</p>}
           {!!snaps?.length && (
             <>
@@ -126,7 +138,7 @@ export function App() {
             <Stat label="Visits stored" value={fmtNum(status.visits)} /><Stat label="Sites" value={fmtNum(status.sites)} />
             <Stat label="Earliest" value={fmtDate(status.firstVisit)} /><Stat label="Latest" value={fmtDate(status.lastVisit)} />
           </dl>
-          <p className="mt-3 max-w-xl text-sm text-white/50">Stored on this computer only: site names, times and how you arrived. Never full addresses, page titles or content.</p>
+          <p className="mt-3 max-w-xl text-sm text-white/50">Stored on this computer only: site names, times, how you arrived and niche tags. Never full addresses, page titles or content.</p>
           <button onClick={() => send({ type: 'import:start', days: 90 }).then(refresh)} className="mt-6 rounded-full bg-white/10 px-5 py-2 font-semibold">Re-import 90 days</button>
         </>
       )}
@@ -255,7 +267,7 @@ function PeriodPicker({ choice, setChoice }: { choice: PeriodChoice; setChoice: 
 
 /** Saves site names and times (never addresses) as a file the WebWrapped website can read. Excluded sites are already absent. */
 async function exportForWebsite() {
-  const visits = (await db.visits.orderBy('ts').toArray()).map((v) => ({ site: v.site, ts: v.ts, transition: v.transition }));
+  const visits = (await db.visits.orderBy('ts').toArray()).map((v) => ({ site: v.site, ts: v.ts, transition: v.transition, ...(v.niche ? { niche: v.niche } : {}) }));
   const blob = new Blob([JSON.stringify({ format: 'webwrapped-export', version: 1, exportedAt: Date.now(), visits })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -293,6 +305,7 @@ function SettingsPage({ settings, update, reload, status, refresh, wipe }: { set
 
         <Card title="Collection">
           <label className="flex items-center gap-3 font-semibold"><input type="checkbox" className="h-5 w-5" checked={status.paused} onChange={async (e) => { await setMeta('paused', e.target.checked); refresh(); }} />Pause tracking</label>
+          <label className="mt-3 flex items-start gap-3"><input type="checkbox" className="mt-1 h-5 w-5" checked={settings.deepNiches !== false} onChange={async (e) => { const on = e.target.checked; await update({ deepNiches: on }); await send({ type: 'niches:set', enabled: on }); refresh(); }} /><span><b>Find my niches</b><span className="block text-sm text-white/60">Reads page titles on this computer to spot what you watch and read (like "3D & Blender"). Only the niche is kept; titles are never stored. Turning it off deletes every niche tag.</span></span></label>
           <p className="mt-1 text-sm text-white/50">While paused nothing new is recorded. Existing data stays until you delete it.</p>
           <label className="mt-4 flex items-center gap-3 font-semibold"><input type="checkbox" className="h-5 w-5" checked={status.tracking && status.tabsGranted} onChange={async (e) => { if (e.target.checked && !(await requestTabs())) return; await send({ type: 'tracking:set', enabled: e.target.checked }); refresh(); }} />Estimate time spent while I browse</label>
           <p className="mt-1 text-sm text-white/50">Counts a minute only when you are active in the focused Chrome window.</p>
@@ -321,7 +334,7 @@ function SettingsPage({ settings, update, reload, status, refresh, wipe }: { set
             <button onClick={exportForWebsite} className="rounded-full bg-lime px-5 py-2 font-semibold text-ink">Export for the website</button>
             <button onClick={wipe} className="rounded-full bg-coral/20 px-5 py-2 font-semibold text-coral">Delete all my data</button>
           </div>
-          <p className="mt-2 text-xs text-white/50">The export holds only site names, times and how you arrived. Drop it into the WebWrapped website to watch the story there.</p>
+          <p className="mt-2 text-xs text-white/50">The export holds only site names, times, how you arrived and niche tags. Drop it into the WebWrapped website to watch the story there.</p>
           <p className="mt-4 text-sm text-white/50"><a className="underline" href="/privacy.html" target="_blank">Privacy policy</a></p>
         </Card>
 

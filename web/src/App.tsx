@@ -7,7 +7,7 @@ import type { Rec } from './import/parse';
 import { sampleRecords } from './import/sample';
 import { Studio } from './share/Cards';
 import { loadSaved, save, saveSettings, wipe } from './store';
-import { Story } from './story/Story';
+import { Experience } from '@core/xp/Experience';
 import { AwardsSection, InsightsSection } from './ui/FilterSections';
 import { Import, type ImportDone } from './ui/Import';
 import { Landing } from './ui/Landing';
@@ -80,8 +80,10 @@ export function App() {
 
   if (view === 'story') return (
     <>
-      <Shell title="Your Wrapped"><p className="text-white/70">Closed the story? Press Play to watch again.</p></Shell>
-      <Story key={`${range}-${JSON.stringify(settings)}`} w={w} sample={isSample} onClose={() => setView('numbers')} onRoast={(r) => update({ roast: r })} onCards={() => setView('cards')} onNumbers={() => setView('numbers')} />
+      <Shell title="Your Wrapped"><p className="text-white/70">Closed the show? Press Play to watch it again.</p></Shell>
+      <Experience w={w} settings={settings} update={update} onClose={() => setView(isSample ? 'landing' : 'numbers')}
+        nichesAvailable={records.some((r) => r.niche)}
+        extras={[{ label: '📊 Numbers', onClick: () => setView('numbers') }]} />
     </>
   );
   if (view === 'cards') return <Shell title="Share cards"><Studio key={w.periodLabel} w={w} sample={isSample} /></Shell>;

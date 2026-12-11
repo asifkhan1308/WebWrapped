@@ -36,7 +36,7 @@ const TABS = [
 ];
 
 /** The extension build hosted on this site (public/downloads). Update both when shipping a new version. */
-const EXT_ZIP = { href: './downloads/webwrapped-chrome-2.0.1.zip', version: '2.0.1', size: '1.1 MB' };
+const EXT_ZIP = { href: './downloads/webwrapped-chrome-2.1.0.zip', version: '2.1.0', size: '1.3 MB' };
 
 const REVEALS = ['curiouschaos', 'midnight', 'futurechaser', 'hoarder', 'rabbithole', 'tabcollector'].map((id) => DEFS.find((d) => d.id === id)!).filter(Boolean);
 const REVEAL_BG = [C.pink, C.blue, C.lime, C.tang, C.yellow, C.purple];
@@ -79,10 +79,10 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
               <In d={3} from="slam" className="block"><span className="blk bg-lime text-ink">PLOT.</span></In>
             </h1>
             <In d={5}><p className="mt-7 max-w-lg text-xl font-semibold sm:text-2xl">Your browser knows what you&apos;ve been up to. Let&apos;s talk.</p></In>
-            <In d={6}><p className="mt-3 max-w-lg text-white/80">Drop in your browsing history and watch a funny, accurate story about your internet life. It all happens inside your browser. Nothing is uploaded.</p></In>
+            <In d={6}><p className="mt-3 max-w-lg text-white/80">Drop in your browsing history and watch a playable roast show about your internet life: pick how hard we go, play along, turn the sound up. It all happens inside your browser. Nothing is uploaded.</p></In>
             <In d={7} className="mt-8 flex flex-wrap gap-3">
               <button onClick={onStart} className={`${cta} bg-lime text-ink`}>UNWRAP MY INTERNET</button>
-              <button onClick={onSample} className={`${cta} bg-ink text-white`}>SEE A SAMPLE WRAPPED</button>
+              <button onClick={onSample} className={`${cta} bg-ink text-white`}>▶ PLAY THE SAMPLE SHOW</button>
             </In>
           </div>
           <div className="relative mx-auto grid w-full max-w-[600px] grid-cols-3 items-center" aria-label="Example share cards made from sample data">
@@ -102,6 +102,27 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
         </div>
       </div>
 
+      <section id="show" className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24">
+        <h2 className="display max-w-5xl text-[clamp(36px,6vw,80px)]">IT&apos;S NOT A RECAP. <span className="blk bg-pink text-ink">IT&apos;S A ROAST SHOW.</span></h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ['🔥', 'Pick your roast', 'Gentle, Sarcastic or Savage, chosen before the show starts. You get a taste from your own data first.', C.tang],
+            ['🎮', 'Play along', 'Guess your #1 website. Guess your peak hour. Hold the button to reveal your internet alter ego.', C.yellow],
+            ['🎧', 'Music and sound', 'A beat that builds through the show, plus rimshots, drumrolls and a very judgemental buzzer.', C.lime],
+            ['🕵️', 'Hide your sites', 'Swap real names for roast names. Your favourite video site becomes “The Autoplay Abyss”.', C.pink],
+            ['🏆', 'Level up', 'Earn XP and badges, good and guilty: Deep Work Mode, Night Owl, Doomscroller. Productivity vs chaos, settled.', '#1fd5ff'],
+            ['🎯', 'Find your niche', '“On The Autoplay Abyss: 41% Blender tutorials.” Your algorithm, exposed. Titles are read in this tab and never kept.', C.purple],
+          ].map(([e, h, b, c], i) => (
+            <article key={h} className="rounded-[28px] p-6 text-ink" style={{ background: c, color: c === C.purple ? '#fff' : C.ink, transform: `rotate(${[-1, 1, -0.5, 0.8, -1.2, 0.6][i]}deg)` }}>
+              <p className="text-5xl">{e}</p>
+              <h3 className="display mt-3 text-[clamp(26px,3vw,36px)]">{h.toUpperCase()}</h3>
+              <p className="mt-3 font-semibold">{b}</p>
+            </article>
+          ))}
+        </div>
+        <button onClick={onSample} className={`${cta} mt-10 bg-lime text-ink`}>▶ TRY IT WITH SAMPLE DATA (SOUND ON)</button>
+      </section>
+
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24">
         <h2 className="display max-w-4xl text-[clamp(36px,6vw,80px)]">FIFTEEN WAYS TO BE ONLINE. WHICH ONE ARE YOU?</h2>
         <p className="mt-4 max-w-2xl text-white/70">Your personality comes from published rules about your habits, and sometimes it&apos;s a mix: 45% Creative Chaos, 35% Future Chaser, 20% Midnight Philosopher. Six of the fifteen:</p>
@@ -119,7 +140,7 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24">
           <h2 className="display text-[clamp(36px,6vw,80px)]">THREE STEPS. NO ACCOUNT.</h2>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {[['Export your history', 'Your browser can save its history as a file. It takes a few clicks; instructions are below.', C.pink], ['Drop it here', 'The file is read in this tab. We keep site names and times and throw away everything else.', C.lime], ['Press play', 'Twelve slides about your internet life, then a card to share. Site names stay off cards unless you choose.', C.yellow]].map(([h, b, c], i) => (
+            {[['Export your history', 'Your browser can save its history as a file. It takes a few clicks; instructions are below.', C.pink], ['Drop it here', 'The file is read in this tab. We keep site names, times and a niche tag, and throw away everything else.', C.lime], ['Pick a roast level and play', 'Thirteen slides, three mini-games, music, and any slide becomes a story image. Real site names only if you choose.', C.yellow]].map(([h, b, c], i) => (
               <li key={h} className="relative overflow-hidden rounded-[28px] bg-ink p-7 text-white">
                 <span className="display-n text-7xl" style={{ color: c }}>{i + 1}</span>
                 <h3 className="display-n mt-3 text-3xl">{h}</h3>
@@ -166,7 +187,7 @@ export function Landing({ sample, hasSaved, onStart, onSample, onResume, onForge
           <p className="mt-4 max-w-2xl text-lg">There is no server that sees your data, no account, no tracking and no AI reading your history. The page is set up so it can&apos;t send your data anywhere, and you can check: open your browser&apos;s developer tools and watch the Network tab while you import.</p>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             <div className="rounded-[28px] bg-ink p-7"><h3 className="display-n text-3xl text-lime">We use</h3><ul className="mt-4 space-y-2 text-white/85"><li>The site name, like figma.com</li><li>When you visited, and how you got there</li><li>Optional: a nickname, an age range and sites to leave out</li></ul></div>
-            <div className="rounded-[28px] bg-yellow p-7 text-ink"><h3 className="display-n text-3xl">We never keep</h3><ul className="mt-4 space-y-2"><li>Full web addresses or search terms</li><li>Page titles or page content</li><li>The file you dropped in</li><li>Anything about health, religion, politics or sexuality. Health sites are left out entirely.</li></ul></div>
+            <div className="rounded-[28px] bg-yellow p-7 text-ink"><h3 className="display-n text-3xl">We never keep</h3><ul className="mt-4 space-y-2"><li>Full web addresses or search terms</li><li>Page titles or page content. Titles are read once in this tab to spot your niche, then dropped.</li><li>The file you dropped in</li><li>Anything about health, religion, politics or sexuality. Health sites are left out entirely.</li></ul></div>
           </div>
           <p className="mt-6 max-w-2xl">By default everything is forgotten when you close the tab. You can choose to keep your Wrapped in this browser, and delete it any time.</p>
         </div>

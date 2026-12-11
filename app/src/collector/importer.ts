@@ -5,6 +5,8 @@ import { urlHash } from '../shared/hash';
 import type { ImportProgress } from '../shared/messages';
 import type { HistoryLike } from './types';
 import { collectionPolicy } from './policy';
+import { categorise } from '../categories/catalogue';
+import { nicheOf } from '../analytics/niches';
 
 const CHUNK = 200; // URLs per chunk
 const MAX_URLS = 1_000_000;
@@ -21,7 +23,8 @@ export interface ImportOptions {
  * Import Chrome history for the last `days` days.
  * Idempotent: visits are keyed by Chrome's visitId, so re-running (or resuming
  * after the service worker is stopped) never creates duplicates.
- * Only the registrable domain is stored — never the URL or page title.
+ * Only the registrable domain is stored — never the URL or page title. When niches are on,
+ * each title is turned into one niche id right here (see analytics/niches) and then dropped.
  */
 export async function importHistory(history: HistoryLike, opts: ImportOptions): Promise<ImportProgress> {
   const now = opts.now ?? Date.now();
@@ -41,6 +44,7 @@ export async function importHistory(history: HistoryLike, opts: ImportOptions): 
   try {
     const items = await history.search({ text: '', startTime, endTime: now, maxResults: MAX_URLS });
     const urls = items.map((i) => i.url).filter((u): u is string => !!u);
+    const titles = new Map(items.map((i) => [i.url, i.title]));
     progress = { ...progress, total: urls.length };
     await report(progress);
 
@@ -53,6 +57,7 @@ export async function importHistory(history: HistoryLike, opts: ImportOptions): 
           const site = siteFromUrl(url);
           if (!site || pol.excluded.has(site)) return;
           const hash = await urlHash(salt, url);
+          const niche = pol.niches ? nicheOf(titles.get(url), categorise(site)) : undefined;
           const visits = await history.getVisits({ url });
           for (const v of visits) {
             const ts = v.visitTime ?? 0;
@@ -65,6 +70,7 @@ export async function importHistory(history: HistoryLike, opts: ImportOptions): 
               transition: v.transition,
               urlHash: hash,
               isLocal: v.isLocal !== false,
+              ...(niche ? { niche } : {}),
             });
           }
         }),

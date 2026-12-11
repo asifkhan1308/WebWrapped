@@ -2,7 +2,8 @@ export type Message =
   | { type: 'import:start'; days: number }
   | { type: 'status:get' }
   | { type: 'data:wipe' }
-  | { type: 'tracking:set'; enabled: boolean };
+  | { type: 'tracking:set'; enabled: boolean }
+  | { type: 'niches:set'; enabled: boolean };
 
 export type ImportProgress = {
   state: 'idle' | 'running' | 'done' | 'error';

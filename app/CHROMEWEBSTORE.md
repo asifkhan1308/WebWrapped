@@ -1,6 +1,6 @@
 # WebWrapped — Chrome Web Store listing (single source of truth)
 
-**Version:** 2.0.1 · **Last updated:** 2026-12-08
+**Version:** 2.1.0 · **Last updated:** 2026-12-11
 
 ## Listing
 - **Name:** WebWrapped
@@ -29,7 +29,8 @@ Private by design: no account, no server, nothing leaves your computer. Only sit
 No `storage` permission (all data is stored locally in IndexedDB). No host permissions. No content scripts. No remote code.
 
 ## Privacy practices tab
-- **Data types collected:** Web history (declare this). Nothing else.
+- **Data types collected:** Web history (declare this; it covers visit times, site names and page titles). Nothing else. Do not tick Personal communications or Personally identifiable information: nothing of either is read, and nickname/age range stay on the device.
+- **Page titles:** read on the device only to choose a niche tag from a fixed list, then discarded; never stored or transmitted.
 - **Use:** only for the single purpose above. **Not sold, not used for ads, credit or lending, not transferred.**
 - **Certify:** all three Limited Use statements.
 - **Privacy policy URL:** host `public/privacy.html` (e.g. GitHub Pages or Vercel) and paste the link. **Add your contact email to it first.**
@@ -47,3 +48,4 @@ No `storage` permission (all data is stored locally in IndexedDB). No host permi
 
 - **2.0.0** — Roast engine (gentle / sarcastic / savage, every line tied to real numbers), 15 personality archetypes with hybrids, 15 awards with fixed rules, interests and ambitions, 12-slide Wrapped, 7-page dashboard, Share Studio (7 card types, 9:16 / 1:1 / 4:5), pause tracking, excluded sites, month and custom periods. New optional local data: nickname, age range, excluded sites (privacy policy updated). No new permissions.
 - **2.0.1** — Removed unused `storage` permission from the manifest (all local data uses IndexedDB); audited all remaining permissions (`alarms`, `idle`, optional `history`, optional `tabs`).
+- **2.1.0** — The show: pick your roast level before it starts, interactive loader, 13-slide playable story (guess your #1 site, guess your peak hour, hold to reveal), synthesised music and sound effects, roast/cool nicknames instead of site names, Internet Level with XP and 20 badges, Productivity vs Chaos meter, content niches from page titles (read on device, never stored; opt-out in Settings), share any slide as a 1080×1920 image. No new permissions.

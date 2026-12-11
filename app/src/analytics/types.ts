@@ -1,4 +1,5 @@
 import type { Category } from '../categories/catalogue';
+import type { NicheSummary } from './niches';
 
 export type RoastLevel = 'gentle' | 'sarcastic' | 'savage';
 export type Mode = 'roaster' | 'detective' | 'hype' | 'therapist' | 'twister';
@@ -11,8 +12,13 @@ export interface Settings {
   roast: RoastLevel;
   excluded: string[];
   showSiteNames: boolean;
+  /** How the story names websites: real names, roast nicknames or cool nicknames. */
+  names?: NameMode;
+  /** Read page titles on this device (never stored) to find content niches. */
+  deepNiches?: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { nickname: '', ageRange: '', roast: 'sarcastic', excluded: [], showSiteNames: false };
+export type NameMode = 'real' | 'roast' | 'cool';
+export const DEFAULT_SETTINGS: Settings = { nickname: '', ageRange: '', roast: 'sarcastic', excluded: [], showSiteNames: false, names: 'roast', deepNiches: true };
 
 export interface Features {
   total: number;
@@ -119,4 +125,6 @@ export interface Wrapped {
   biggestRiser: { category: Category; from: number; to: number } | null;
   unexpected: { category: Category; normal: number; recent: number } | null;
   features: Features;
+  /** Content niches from page titles (null when off, or too few tagged visits). */
+  niches: NicheSummary | null;
 }

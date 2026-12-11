@@ -1,8 +1,11 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import { siteFromUrl } from '@core/shared/domain';
 
-/** What survives parsing: the site name and the time. Addresses and titles are dropped here. */
-export interface Rec { site: string; ts: number; transition: string; device: string }
+import { categorise } from '@core/categories/catalogue';
+import { isNicheId, nicheOf } from '@core/analytics/niches';
+
+/** What survives parsing: the site name, the time, and a niche id from the title. Addresses and titles are dropped here. */
+export interface Rec { site: string; ts: number; transition: string; device: string; niche?: string }
 export type SourceKind = 'Chrome (Google Takeout)' | 'Safari export' | 'WebWrapped extension' | 'CSV file' | 'JSON file';
 export interface ParseResult {
   kind: SourceKind;
@@ -41,7 +44,7 @@ export function toMs(v: unknown, now = Date.now()): number | null {
 
 const norm = (t: unknown) => (typeof t === 'string' && t ? t.toLowerCase() : 'link');
 
-function fromRows(rows: unknown[], pick: (r: Record<string, unknown>) => { url?: unknown; site?: unknown; time: unknown; transition?: unknown; device?: unknown }, now: number) {
+function fromRows(rows: unknown[], pick: (r: Record<string, unknown>) => { url?: unknown; site?: unknown; time: unknown; transition?: unknown; device?: unknown; title?: unknown; niche?: unknown }, now: number) {
   const records: Rec[] = [];
   let skipped = 0;
   for (const row of rows) {
@@ -50,7 +53,9 @@ function fromRows(rows: unknown[], pick: (r: Record<string, unknown>) => { url?:
     const ts = toMs(p.time, now);
     const site = typeof p.site === 'string' ? p.site.toLowerCase() : typeof p.url === 'string' ? siteFromUrl(p.url) : null;
     if (!site || ts === null) { skipped++; continue; }
-    records.push({ site, ts, transition: norm(p.transition), device: p.device ? String(p.device) : 'This file' });
+    // the title becomes one niche id (or nothing) and is dropped right here
+    const niche = isNicheId(p.niche) ? p.niche : typeof p.title === 'string' ? nicheOf(p.title, categorise(site)) : undefined;
+    records.push({ site, ts, transition: norm(p.transition), device: p.device ? String(p.device) : 'This file', ...(niche ? { niche } : {}) });
   }
   return { records, skipped };
 }
@@ -81,15 +86,15 @@ export function parseJson(text: string, fileName: string, now = Date.now()): Omi
   try { data = JSON.parse(text); } catch { throw new ImportError(`${fileName} is not valid JSON.`); }
   const o = data as Record<string, unknown>;
   if (o && o.format === 'webwrapped-export' && Array.isArray(o.visits)) {
-    return { kind: 'WebWrapped extension', ...fromRows(o.visits, (r) => ({ site: r.site, time: r.ts, transition: r.transition, device: 'Extension' }), now) };
+    return { kind: 'WebWrapped extension', ...fromRows(o.visits, (r) => ({ site: r.site, time: r.ts, transition: r.transition, device: 'Extension', niche: r.niche }), now) };
   }
   if (o && Array.isArray(o['Browser History'])) {
-    return { kind: 'Chrome (Google Takeout)', ...fromRows(o['Browser History'] as unknown[], (r) => ({ url: r.url, time: r.time_usec, transition: r.page_transition, device: r.client_id }), now) };
+    return { kind: 'Chrome (Google Takeout)', ...fromRows(o['Browser History'] as unknown[], (r) => ({ url: r.url, time: r.time_usec, transition: r.page_transition, device: r.client_id, title: r.title }), now) };
   }
   const hit = findVisitArray(data);
   if (!hit) throw new ImportError(`We couldn't find a list of visits in ${fileName}. We expected web addresses with a time for each.`);
   const safari = /history\.json$/i.test(fileName) && !('Browser History' in (o ?? {}));
-  return { kind: safari ? 'Safari export' : 'JSON file', ...fromRows(hit.rows, (r) => ({ url: r[hit.url], time: r[hit.time], transition: r.transition ?? r.page_transition }), now) };
+  return { kind: safari ? 'Safari export' : 'JSON file', ...fromRows(hit.rows, (r) => ({ url: r[hit.url], time: r[hit.time], transition: r.transition ?? r.page_transition, title: r.title ?? r.page_title }), now) };
 }
 
 /** Small CSV reader: quoted fields, commas or semicolons, header row required. */
@@ -111,9 +116,10 @@ export function parseCsv(text: string, fileName: string, now = Date.now()): Omit
   const head = split(lines[0]).map((h) => h.toLowerCase().replace(/[^a-z_ ]/g, '').replace(/ /g, '_'));
   const ui = head.findIndex((h) => FIELD_URL.test(h));
   const ti = head.findIndex((h) => FIELD_TIME.test(h));
+  const tt = head.findIndex((h) => h === 'title' || h === 'page_title');
   if (ui < 0 || ti < 0) throw new ImportError(`${fileName} needs a "url" column and a "timestamp" column.`);
   const rows = lines.slice(1).map(split);
-  return { kind: 'CSV file', ...fromRows(rows as unknown[], (r) => { const a = r as unknown as string[]; return { url: a[ui], time: a[ti] }; }, now) };
+  return { kind: 'CSV file', ...fromRows(rows as unknown[], (r) => { const a = r as unknown as string[]; return { url: a[ui], time: a[ti], title: tt >= 0 ? a[tt] : undefined }; }, now) };
 }
 
 /** Entry point used by the worker. Opens zips, picks the history files inside, and merges them. */

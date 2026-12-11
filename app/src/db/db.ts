@@ -7,6 +7,8 @@ export interface Visit {
   transition: string;
   urlHash: string; // salted hash, used only to mirror deletions
   isLocal: boolean;
+  /** Content niche id from the page title (the title itself is never stored). */
+  niche?: string;
 }
 export interface Site {
   domain: string;

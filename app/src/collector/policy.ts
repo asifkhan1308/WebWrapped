@@ -10,7 +10,7 @@ export const isPaused = () => getMeta<boolean>('paused', false);
 /** Collection policy: paused means nothing is recorded at all; excluded domains are never stored. */
 export async function collectionPolicy() {
   const [paused, s] = await Promise.all([isPaused(), getSettings()]);
-  return { paused, excluded: new Set(s.excluded) };
+  return { paused, excluded: new Set(s.excluded), niches: s.deepNiches !== false };
 }
 
 /** Normalise whatever the person typed ("https://www.Reddit.com/r/x") to the registrable domain. */

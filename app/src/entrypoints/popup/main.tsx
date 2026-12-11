@@ -42,7 +42,8 @@ function Popup() {
           <p className="mt-1 text-xs text-white/50">{fmtNum(status.visits)} visits stored on this computer only.</p>
         </>
       )}
-      <div className="mt-4 flex gap-2">
+      {ready && <button onClick={() => open('#play')} className="mt-4 w-full rounded-full py-3 font-display text-lg font-black text-ink" style={{ background: 'linear-gradient(110deg,#c8ff1f,#ff3d9a,#7a2bff,#1fd5ff)' }}>▶ PLAY MY WRAPPED</button>}
+      <div className="mt-2 flex gap-2">
         <button onClick={() => open()} className="flex-1 rounded-full bg-lime py-2 text-sm font-bold text-ink">{status?.consent ? 'Open WebWrapped' : 'Get started'}</button>
         {ready && <button onClick={async () => { await setMeta('paused', !status!.paused); refresh(); }} className="rounded-full bg-white/10 px-4 py-2 text-sm font-bold">{status!.paused ? 'Resume' : 'Pause'}</button>}
       </div>

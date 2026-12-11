@@ -1,7 +1,7 @@
 import { importHistory } from '../collector/importer';
 import { applyVisitRemoved, recordLiveVisit, wipeAll } from '../collector/live';
 import { readStatus } from '../collector/status';
-import { getMeta, setMeta } from '../db/db';
+import { db, getMeta, setMeta } from '../db/db';
 import { recordTick, TICK_MS } from '../collector/tracker';
 import type { Message } from '../shared/messages';
 
@@ -19,7 +19,7 @@ export default defineBackground(() => {
     chrome.history.onVisited.addListener(async (item) => {
       if (!item.url) return;
       if (!(await hasHistory()) || !(await getMeta('consent', false))) return;
-      await recordLiveVisit(chrome.history, item.url);
+      await recordLiveVisit(chrome.history, item.url, item.title);
     });
     chrome.history.onVisitRemoved.addListener(async (removed) => {
       await applyVisitRemoved(removed);
@@ -49,6 +49,11 @@ export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     ensureAlarm();
     if (reason === 'install') await chrome.tabs.create({ url: chrome.runtime.getURL('/app.html') });
+    // 2.1: re-read history once so existing visits get their niche tags (idempotent, titles not kept)
+    if (reason === 'update' && (await hasHistory()) && (await getMeta('consent', false)) && !(await getMeta('nichesBackfilled', false))) {
+      await setMeta('nichesBackfilled', true);
+      await importHistory(chrome.history, { days: 90 });
+    }
   });
 
   chrome.runtime.onMessage.addListener((msg: Message, _sender, sendResponse) => {
@@ -65,6 +70,13 @@ export default defineBackground(() => {
           await setMeta('consent', true);
           sendResponse({ ok: true });
           await importHistory(chrome.history, { days: msg.days });
+          break;
+        }
+        case 'niches:set': {
+          // turning niches off strips every stored tag; turning them on re-reads history to add them
+          if (!msg.enabled) { await db.visits.toCollection().modify((v) => { delete v.niche; }); sendResponse({ ok: true }); break; }
+          sendResponse({ ok: true });
+          if (await hasHistory()) await importHistory(chrome.history, { days: 90 });
           break;
         }
         case 'tracking:set':

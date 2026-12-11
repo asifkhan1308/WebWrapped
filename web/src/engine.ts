@@ -17,7 +17,7 @@ export const normaliseSite = (input: string): string | null => {
  * so an export made months ago still gives a full period instead of an empty one.
  */
 export function wrap(records: Rec[], range: Range, settings: Settings): Wrapped {
-  const visits: Visit[] = records.map((r, i) => ({ visitId: String(i), site: r.site, ts: r.ts, transition: r.transition, urlHash: '', isLocal: true }));
+  const visits: Visit[] = records.map((r, i) => ({ visitId: String(i), site: r.site, ts: r.ts, transition: r.transition, urlHash: '', isLocal: true, niche: r.niche }));
   const first = records[0]?.ts ?? Date.now();
   const last = records[records.length - 1]?.ts ?? Date.now();
   const end = last + 1;

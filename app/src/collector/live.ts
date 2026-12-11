@@ -4,9 +4,11 @@ import { urlHash } from '../shared/hash';
 import { rebuildAggregates } from '../db/aggregate';
 import type { HistoryLike } from './types';
 import { collectionPolicy } from './policy';
+import { categorise } from '../categories/catalogue';
+import { nicheOf } from '../analytics/niches';
 
 /** Record one live visit reported by history.onVisited. */
-export async function recordLiveVisit(history: HistoryLike, url: string): Promise<boolean> {
+export async function recordLiveVisit(history: HistoryLike, url: string, title?: string): Promise<boolean> {
   const site = siteFromUrl(url);
   if (!site) return false;
   const pol = await collectionPolicy();
@@ -21,6 +23,7 @@ export async function recordLiveVisit(history: HistoryLike, url: string): Promis
     transition: latest.transition,
     urlHash: await urlHash(await getSalt(), url),
     isLocal: true,
+    ...(pol.niches ? (() => { const n = nicheOf(title, categorise(site)); return n ? { niche: n } : {}; })() : {}),
   });
   return true;
 }

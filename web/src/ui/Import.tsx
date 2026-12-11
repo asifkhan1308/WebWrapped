@@ -66,7 +66,7 @@ export function Import({ settings, onDone, onSample, onBack }: { settings: Setti
       {(stage.s === 'pick' || stage.s === 'error' || stage.s === 'busy') && (
         <section className={card}>
           <h1 className="display text-[clamp(36px,6vw,64px)]">DROP YOUR HISTORY HERE.</h1>
-          <p className="mt-4 max-w-xl text-white/75">The file is read inside this browser tab. It is never uploaded. Only site names and times are kept; full addresses and page titles are thrown away as the file is read.</p>
+          <p className="mt-4 max-w-xl text-white/75">The file is read inside this browser tab. It is never uploaded. Only site names, times and a niche tag (like “Cricket”) are kept. Page titles are read once to spot that niche, then thrown away with the full addresses. Titles about health, religion, politics or sexuality are skipped.</p>
           <label htmlFor="file" onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) read(f); }}
             className={`mt-8 grid min-h-56 cursor-pointer place-items-center rounded-3xl border-4 border-dashed p-6 text-center transition-colors ${drag ? 'border-lime bg-lime/10' : 'border-white/25 hover:border-white/50'}`}>
